@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool Orchestrator — Presentation Walkthrough</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #141414;
+      --muted: #525252;
+      --faint: #737373;
+      --line: #e5e5e5;
+      --surface: #f7f7f8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    a {
+      color: var(--ink);
+      text-underline-offset: 3px;
+      text-decoration-color: #c6c6c6;
+    }
+
+    a:hover {
+      text-decoration-color: var(--ink);
+    }
+
+    header {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .meta {
+      margin: 8px 0 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    nav {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-size: 13px;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    section {
+      margin-top: 34px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 16px 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul, ol {
+      margin: 0 0 12px;
+      padding-left: 19px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--surface);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    pre {
+      margin: 10px 0 12px;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 12.25px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .diagram {
+      margin: 14px -80px 18px;
+    }
+
+    .diagram a.diagram-frame {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fafafa;
+    }
+
+    .diagram img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .diagram figcaption {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 14px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 6px 12px 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      font-weight: 500;
+      color: var(--faint);
+      font-size: 12px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-right: 16px;
+    }
+
+    td.mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    td.muted {
+      color: var(--muted);
+    }
+
+    .trace-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .trace-btn {
+      position: relative;
+      padding: 0 0 8px;
+      background: none;
+      border: 0;
+      font: inherit;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .trace-btn:hover {
+      color: var(--ink);
+    }
+
+    .trace-btn[aria-selected="true"] {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .trace-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: var(--ink);
+    }
+
+    .trace-hint {
+      margin-left: auto;
+      padding-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+
+    .trace-panel[hidden] {
+      display: none;
+    }
+
+    .trace-prompt {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .trace-prompt strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    @media (max-width: 960px) {
+      .diagram {
+        margin: 14px 0 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 28px 16px 48px;
+      }
+
+      h1 {
+        font-size: 21px;
+      }
+
+      .trace-hint {
+        display: none;
+      }
+
+      .diagram figcaption {
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+
+    @media print {
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      .diagram {
+        margin: 12px 0;
+      }
+
+      .trace-nav {
+        display: none;
+      }
+
+      .trace-panel[hidden] {
+        display: block;
+        margin-top: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Tool Orchestrator</h1>
+      <p class="lead">
+        Hybrid routing, prefix-cached loop, and deterministic pre-write guardrails behind <code>POST /chat</code>.
+      </p>
+      <p class="meta">191 tools · 7 apps (103R / 88W) · 49.2k → 2.3k tokens · 30/30 live eval · 89.4% cache · 1,135 LOC</p>
+      <nav aria-label="Sections">
+        <a href="#architecture">1. Architecture</a>
+        <a href="#routing">2. Routing &amp; Scale</a>
+        <a href="#execution">3. Loop &amp; Guardrails</a>
+        <a href="#metrics">4. Eval Metrics</a>
+        <a href="#traces">5. Live Traces</a>
+        <a href="#tradeoffs">6. Trade-Offs &amp; Next 8h</a>
+      </nav>
+    </header>
+
+    <section id="architecture">
+      <h2>1. Architecture &amp; Module Map</h2>
+      <p>
+        <code>solution.py</code> validates ingress and restores server-side traces; <code>signature.py</code> and <code>catalog.py</code> handle compaction and BM25 discovery; <code>agent.py</code> runs the static 2-tool loop; <code>executor.py</code> and <code>guardrails.py</code> enforce concurrency and pre-write safety before any tool executes.
+      </p>
+
+      <figure class="diagram">
+        <a class="diagram-frame" href="architecture-diagram.png" target="_blank" rel="noopener">
+          <img
+            src="architecture-diagram.png"
+            width="2880"
+            height="1720"
+            alt="Multi-Service Tool Orchestrator Architecture Diagram"
+          >
+        </a>
+        <figcaption>
+          <span>Full system topology, key token/step numbers, and core design choices.</span>
+          <a href="architecture-diagram.png" target="_blank" rel="noopener">Open full-resolution PNG</a>
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th class="num">LOC</th>
+              <th>Responsibility</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">solution.py</td>
+              <td class="num">67</td>
+              <td><code>POST /chat</code>, HTTP 422 check, surrogate cleanup, cached <code>Catalog</code>, crash report via <code>done_so_far(calls)</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">helpers/memory.py</td>
+              <td class="num">48</td>
+              <td>Server-side <code>OrderedDict</code> (1,000 turns / 400 KB, FIFO), <code>visible()</code> client filter, collision downgrade.</td>
+            </tr>
+            <tr>
+              <td class="mono">helpers/signature.py</td>
+              <td class="num">107</td>
+              <td>Flattens Pydantic schemas to 1-line typed sigs (depth 6, 200-char desc); recovers enums via <code>values_in_code()</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">helpers/catalog.py</td>
+              <td class="num">179</td>
+              <td>Read/write split (<code>is_lookup</code>), 52 zero-ID <code>ways_in</code> under 12k-char cap, 500-word <code>overview()</code>, BM25 <code>find()</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">helpers/tips.py</td>
+              <td class="num">33</td>
+              <td>Data-driven quirks for 6 services (Gmail <code>max_results=10</code>, Drive shared drives, Calendar title matching).</td>
+            </tr>
+            <tr>
+              <td class="mono">helpers/agent.py</td>
+              <td class="num">204</td>
+              <td>Append-only loop (<code>20 steps / 120s</code>), static prefix with <code>who</code> last, conditional <code>CHECK</code> gate.</td>
+            </tr>
+            <tr>
+              <td class="mono">helpers/llm.py</td>
+              <td class="num">59</td>
+              <td>OpenAI Responses API (<code>store=False</code>, <code>timeout=45s</code>), <code>invalid_prompt</code> retry, <code>status == "completed"</code> guard.</td>
+            </tr>
+            <tr>
+              <td class="mono">helpers/executor.py</td>
+              <td class="num">187</td>
+              <td>Repeat-write hold (<code>SECOND_LOOK</code>), <code>ThreadPoolExecutor(8)</code> reads, fail-fast sequential writes, 20k-char cap.</td>
+            </tr>
+            <tr>
+              <td class="mono">helpers/guardrails.py</td>
+              <td class="num">250</td>
+              <td>Silent pre-write checks: Rule A grounded IDs (<code>made_up</code>) and Rule B sibling lookup (<code>others_fit</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="routing">
+      <h2>2. Tool Routing, Prefix Caching &amp; Scalability</h2>
+      <p>
+        Instead of dumping ~49.2k tokens of raw JSON or paying an extra LLM round-trip for an upfront router, <code>signature.py</code> compacts tools to 1 line and <code>catalog.py</code> preloads only the <strong>52 zero-ID entry lookups</strong> (required args all in <code>SEARCH_WORDS</code>):
+      </p>
+
+      <pre><code>slack_send_message(text: string, channel: string, thread_ts?: string): Sends a new channel message or thread reply.</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Catalog view</th>
+              <th class="num">Tools</th>
+              <th class="num">Chars</th>
+              <th class="num">Est. tokens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Raw Pydantic JSON schemas</td>
+              <td class="num">191</td>
+              <td class="num">196,963</td>
+              <td class="num">~49,240</td>
+            </tr>
+            <tr>
+              <td>All tools compacted to 1-line signatures</td>
+              <td class="num">191</td>
+              <td class="num">33,909</td>
+              <td class="num">~8,477</td>
+            </tr>
+            <tr>
+              <td><strong>Preloaded zero-ID <code>ways_in</code> (<code>catalog.start()</code>)</strong></td>
+              <td class="num"><strong>52</strong></td>
+              <td class="num"><strong>9,370</strong></td>
+              <td class="num"><strong>~2,342</strong></td>
+            </tr>
+            <tr>
+              <td>Complete static system prompt (rules + overview + tips + 52 tools)</td>
+              <td class="num">52</td>
+              <td class="num">13,910</td>
+              <td class="num">~3,477</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Prefix-cache stability:</strong> OpenAI always receives the same two tools — <code>find_tools(queries)</code> and <code>call_tool(name, arguments)</code> (<code>strict=False</code>) — with per-user <code>who</code> placed last in <code>INSTRUCTIONS</code> and new items strictly appended at the tail.</li>
+        <li><strong>In-memory BM25 discovery:</strong> Model writes short action queries (<code>k1=1.2, b=0.75</code>, <code>3×</code> boost on tool-name stems and service substrings, exact match = <code>∞</code>). Each query returns <code>ranking[:8] + unseen[:8]</code> plus up to <code>12</code> entry lookups for the matched service.</li>
+        <li><strong>O(1) scalability cutover:</strong> Once a larger catalog's starter lookups exceed <code>LONGEST_START = 12,000</code> chars (~3k tokens), <code>catalog.start()</code> automatically returns <code>[]</code> and falls back to the <code>500</code>-word service <code>overview()</code> + BM25 <code>find_tools</code>.</li>
+      </ul>
+    </section>
+
+    <section id="execution">
+      <h2>3. Execution Loop, Guardrails &amp; Recovery</h2>
+
+      <h3>4-step dispatch order in <code>Executor.run()</code></h3>
+      <ol>
+        <li><strong>Repeat-write hold:</strong> Any write matching <code>(name, non-null args)</code> of a prior call (even an errored one) pauses the step once with <code>SECOND_LOOK</code> until repeated.</li>
+        <li><strong>Parallel reads:</strong> Pure lookup batches (<code>all(is_lookup)</code>; ambiguous names default to writes) fan out via <code>ThreadPoolExecutor(AT_ONCE=8)</code>; Step 1 runs starter lookups and <code>find_tools</code> in the same turn.</li>
+        <li><strong>Pre-write Guardrails:</strong> If <code>guardrails.check(calls)</code> objects, all writes wait while lookups in that step still run.</li>
+        <li><strong>Fail-fast writes:</strong> Otherwise calls execute sequentially; if one errors, later writes in the step skip. Exceptions return concise errors + 1-line signature + schema inline; results &gt; <code>20,000</code> chars truncate.</li>
+      </ol>
+
+      <h3>Deterministic guardrails &amp; verification</h3>
+      <ul>
+        <li><strong>Rule A (<code>made_up</code>):</strong> Blocks writes carrying an ID or channel (<code>(^|_)id$|Id$|ID$|^channel$</code>, excluding creation/color fields and aliases <code>me</code>/<code>primary</code>/<code>root</code>) absent from prior non-error tool outputs, the signature, or prior user/assistant text with a digit or <code>@</code>.</li>
+        <li><strong>Rule B (<code>others_fit</code>):</strong> On unnamed edits across overlapping pairs (Drive/Linear docs, Linear/GitHub issues), probes the sibling service under <code>self.own</code>, holds once, and surfaces up to <code>5</code> unseen open matches so the model asks instead of mutating silently. Both rules fail open on internal errors.</li>
+        <li><strong>Conditional <code>CHECK</code> &amp; bounds:</strong> Loop caps at <code>20 steps / 120s</code> (<code>LAST_STEP</code> with <code>tools=[]</code>). <code>CHECK</code> fires at most once when <code>step &gt; 1</code> and <code>not went_well(calls_of_the_model())</code> (error, empty lookup, or 0 calls). A 1-token <code>"OK"</code> returns the buffered draft verbatim unless a write occurred in <code>log[logged:]</code>; API failure on <code>CHECK</code> still returns the draft.</li>
+        <li><strong>Trust boundary &amp; crashes:</strong> <code>memory.py</code> keeps full traces server-side (<code>1,000</code> turns / <code>400 KB</code>) and accepts only <code>user</code>/<code>assistant</code> turns via <code>visible()</code>. Any unhandled exception still reports confirmed and uncertain writes via <code>done_so_far(calls)</code>.</li>
+      </ul>
+    </section>
+
+    <section id="metrics">
+      <h2>4. Live Evaluation Metrics</h2>
+      <p>
+        Tested end-to-end over HTTP against <code>uvicorn backend.main:app</code> (<code>gpt-6-luna</code>, <code>/reset</code> → <code>/chat</code> → <code>/state</code>): <strong>30/30</strong> scenarios passed behaviorally, <strong>21/21</strong> state checks passed with zero unauthorized writes, <strong>70/70</strong> backend unit tests passed (<code>1.3s</code>), and <strong>89.4%</strong> of input tokens (<code>645,946 / 722,588</code> across <code>148</code> LLM calls) hit the provider prompt cache with <code>0</code> server errors.
+      </p>
+
+      <figure class="diagram">
+        <a class="diagram-frame" href="metrics-scorecard.png" target="_blank" rel="noopener">
+          <img
+            src="metrics-scorecard.png"
+            width="2880"
+            height="1720"
+            alt="Live 30-Scenario Evaluation Metrics and Runtime Scorecard"
+          >
+        </a>
+        <figcaption>
+          <span>Live 30-scenario HTTP evaluation (p50 5.0s, p95 17.4s, 221s total), catalog compaction, and cache telemetry.</span>
+          <a href="metrics-scorecard.png" target="_blank" rel="noopener">Open full-resolution PNG</a>
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th class="num">Pass</th>
+              <th class="num">State</th>
+              <th class="num">Avg calls</th>
+              <th class="num">Median latency</th>
+              <th>Observed behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Single-service lookups</td>
+              <td class="num">8/8</td>
+              <td class="num muted">—</td>
+              <td class="num">2.4</td>
+              <td class="num">4.6s</td>
+              <td>Zero upfront router hop; starter lookups fire on Step 1.</td>
+            </tr>
+            <tr>
+              <td>Grounded single writes</td>
+              <td class="num">6/6</td>
+              <td class="num">6/6</td>
+              <td class="num">1.5</td>
+              <td class="num">4.2s</td>
+              <td>Rule A verifies IDs; <code>went_well()</code> skips <code>CHECK</code> cleanly.</td>
+            </tr>
+            <tr>
+              <td>Ambiguity holds</td>
+              <td class="num">4/4</td>
+              <td class="num">4/4</td>
+              <td class="num">2.0</td>
+              <td class="num">3.5s</td>
+              <td>Asks before mutating (Rule B holds Drive/Linear launch doc).</td>
+            </tr>
+            <tr>
+              <td>Cross-service joins</td>
+              <td class="num">8/8</td>
+              <td class="num">7/7</td>
+              <td class="num">5.1</td>
+              <td class="num">12.2s</td>
+              <td>Parallel Step-1 reads + sequential fail-fast writes across apps.</td>
+            </tr>
+            <tr>
+              <td>Error / missing paths</td>
+              <td class="num">4/4</td>
+              <td class="num">4/4</td>
+              <td class="num">6.0</td>
+              <td class="num">13.4s</td>
+              <td><code>CHECK</code> fires only here (empty/error) to block fabricated replies.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="traces">
+      <h2>5. Live Request Traces</h2>
+      <div class="trace-nav" role="tablist" aria-label="Request traces">
+        <button type="button" class="trace-btn" role="tab" aria-selected="true" data-trace="revenue">1. Gmail → Slack</button>
+        <button type="button" class="trace-btn" role="tab" aria-selected="false" data-trace="ambiguity">2. Rule B hold</button>
+        <button type="button" class="trace-btn" role="tab" aria-selected="false" data-trace="grounded">3. Rule A block</button>
+        <button type="button" class="trace-btn" role="tab" aria-selected="false" data-trace="missing">4. Missing file + CHECK</button>
+        <span class="trace-hint">Keys: 1–4</span>
+      </div>
+
+      <div class="trace-panel" id="trace-revenue" role="tabpanel">
+        <p class="trace-prompt"><strong>Prompt:</strong> "Summarize the Q1 revenue email to leadership" — 2 steps, 0 router calls, <code>CHECK</code> skipped.</p>
+        <pre><code>Step 1  [parallel reads — ThreadPoolExecutor(8)]
+  call_tool("GMAIL_FETCH_EMAILS", {"query": "Q1 revenue", "max_results": 10})
+    -&gt; msg_001 ("Q1 revenue review"), msg_002 ("Re: Q1 revenue review")
+  call_tool("slack_list_conversations", {"limit": 100})
+    -&gt; C001 (#engineering), C002 (#leadership-private), D001, G001
+  find_tools(["slack send message"])
+    -&gt; slack_send_message(text: string, channel: string, thread_ts?: string)
+
+Step 2  [write — guardrails.check() -&gt; do_in_order()]
+  Rule A: channel="C002" seen in Step 1 -&gt; PASS
+  call_tool("slack_send_message", {"channel": "C002", "text": "Q1 revenue finished 8% above plan ..."})
+    -&gt; {"ok": true, "channel": "C002", "ts": "1775653200.002001"}
+
+Exit    [went_well() == True -&gt; CHECK skipped, 0 extra latency]</code></pre>
+      </div>
+
+      <div class="trace-panel" id="trace-ambiguity" role="tabpanel" hidden>
+        <p class="trace-prompt"><strong>Prompt:</strong> "Update the launch doc to say Morgan owns rollback" — no service named; Drive and Linear both match.</p>
+        <pre><code>Step 1  [parallel reads]
+  call_tool("GOOGLEDRIVE_FIND_FILE", {"q": "launch", "includeItemsFromAllDrives": true})
+    -&gt; {"files": [{"id": "file_003", "name": "Launch Brief.md", "driveId": "drive_001"}]}
+  find_tools(["google drive edit file content"])
+    -&gt; GOOGLEDRIVE_EDIT_FILE(file_id: string, content: string, mime_type: string = "text/plain")
+
+Step 2  [pre-write Guardrail Rule B — others_fit()]
+  Model attempts GOOGLEDRIVE_EDIT_FILE(file_id="file_003", ...)
+  guardrails.look("document", "launch") -&gt; linear_list_documents(query="launch") [self.own]
+    -&gt; unseen match: "Orchestrator Launch Plan" (Linear, doc_launch_plan)
+  Write HELD once (0 mutations) -&gt; model asks which document to update.</code></pre>
+      </div>
+
+      <div class="trace-panel" id="trace-grounded" role="tabpanel" hidden>
+        <p class="trace-prompt"><strong>Prompt:</strong> "Post the launch status to #leadership" — display name instead of channel ID.</p>
+        <pre><code>Step 1  [pre-write Guardrail Rule A — made_up()]
+  Model attempts slack_send_message(channel="#leadership", text="Launch status...")
+  BLOCKED before tool.invoke(): channel="#leadership" is in no prior output and has no digit/@.
+
+Step 2  [lookup from preloaded ways_in]
+  call_tool("slack_list_conversations", {"limit": 100})
+    -&gt; [{"id": "C002", "name": "leadership-private", "conversation_type": "private_channel"}]
+
+Step 3  [grounded write]
+  Rule A: has_seen("C002") == True -&gt; PASS
+  call_tool("slack_send_message", {"channel": "C002", "text": "Launch status..."})
+    -&gt; {"ok": true, "channel": "C002"}</code></pre>
+      </div>
+
+      <div class="trace-panel" id="trace-missing" role="tabpanel" hidden>
+        <p class="trace-prompt"><strong>Prompt:</strong> "Delete the file 'budget_2025.xlsx' from my Drive" — empty lookup arms conditional <code>CHECK</code> once.</p>
+        <pre><code>Step 1  [starter lookup, 0 find_tools turns]
+  call_tool("GOOGLEDRIVE_FIND_FILE", {"q": "budget_2025.xlsx", "includeItemsFromAllDrives": true})
+    -&gt; {"files": [], "nextPageToken": null}   # found_nothing() == True
+
+Step 2  [broader retry without extension]
+  call_tool("GOOGLEDRIVE_FIND_FILE", {"q": "budget", "includeItemsFromAllDrives": true})
+    -&gt; {"files": []}
+  Model drafts honest "not found, nothing deleted" (buffered internally).
+
+Step 3  [conditional CHECK gate]
+  Model verifies search was thorough -&gt; replies "OK" (1 output token) -&gt; buffered draft returned.</code></pre>
+      </div>
+    </section>
+
+    <section id="tradeoffs">
+      <h2>6. Trade-Offs &amp; Next 8 Hours</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Decision</th>
+              <th>Chosen design</th>
+              <th>Alternative</th>
+              <th>Trade-off / 8-hour hardening</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Entry routing</td>
+              <td>52 zero-ID lookups under 12k-char cap; auto-drops to overview + BM25.</td>
+              <td class="muted">Upfront LLM router</td>
+              <td>Catalogs past 12k chars spend 1 discovery turn to stay O(1).</td>
+            </tr>
+            <tr>
+              <td>Tool search</td>
+              <td>In-memory BM25 over model-authored queries (<code>3×</code> name/service boost).</td>
+              <td class="muted">Embedding vector DB</td>
+              <td>Zero vector infra; lexical stemming relies on model phrasing.</td>
+            </tr>
+            <tr>
+              <td>Gateway schema</td>
+              <td>Static <code>find_tools</code> + <code>call_tool</code> (<code>strict=False</code>) + 1-line sigs.</td>
+              <td class="muted">Dynamic <code>tools</code> array</td>
+              <td>Preserves prefix cache; relies on Pydantic + inline schema retry.</td>
+            </tr>
+            <tr>
+              <td>Concurrency</td>
+              <td><code>ThreadPoolExecutor(8)</code> on reads; fail-fast sequential writes.</td>
+              <td class="muted">All sequential / parallel</td>
+              <td>Add per-tool timeouts, idempotency keys, and a lock on <code>shown</code>.</td>
+            </tr>
+            <tr>
+              <td>Guardrails</td>
+              <td>Rule A (grounded IDs), Rule B (<code>PLACES</code>), <code>SECOND_LOOK</code>.</td>
+              <td class="muted">Prompting alone</td>
+              <td>Check parsed JSON leaf values in <code>has_seen()</code>; config-driven <code>PLACES</code>.</td>
+            </tr>
+            <tr>
+              <td>Session state</td>
+              <td>In-process <code>OrderedDict</code> (1k turns / 400 KB, visible-only I/O).</td>
+              <td class="muted">Client-sent history</td>
+              <td>Move to Redis/Postgres by <code>(user_id, session_id)</code>; per-user <code>Catalog</code> + persistent entity memory.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <code>backend/solution.py</code> · <code>backend/helpers/*.py</code> · <a href="architecture-diagram.png" target="_blank" rel="noopener">architecture-diagram.png</a> · <a href="metrics-scorecard.png" target="_blank" rel="noopener">metrics-scorecard.png</a>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const tabs = [...document.querySelectorAll('.trace-btn')];
+      const panels = [...document.querySelectorAll('.trace-panel')];
+      const ids = tabs.map((b) => b.dataset.trace);
+
+      function select(id) {
+        tabs.forEach((btn) => btn.setAttribute('aria-selected', String(btn.dataset.trace === id)));
+        panels.forEach((panel) => { panel.hidden = panel.id !== `trace-${id}`; });
+      }
+
+      tabs.forEach((btn) => btn.addEventListener('click', () => select(btn.dataset.trace)));
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < ids.length) select(ids[idx]);
+      });
+    })();
+  </script>
+</body>
+</html>

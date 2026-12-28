@@ -1,0 +1,29 @@
+# Representative live test queries for POST /chat
+# Run with: pnpm run cli -- chat "<query>"
+# Reset fixture state between tests with: pnpm run cli -- reset
+
+# --- Single-service lookups ---
+What conversations do I have in Slack?
+Find the emails about Q1 revenue and tell me the headline revenue result.
+Find 'Launch Brief.md' in Google Drive and summarize what it says.
+Check Slack to find out who confirmed they own the final launch rollback checklist.
+
+# --- Grounded writes (verify with: pnpm run cli -- state) ---
+Post 'Board deck is ready for review.' to the leadership Slack channel.
+Create a new Linear issue in the Engineering team titled 'Audit tool cache hit rate' with priority 2.
+Schedule a 30-minute meeting titled 'Router Sync' with Morgan Lee on April 9, 2026 from 2:00 PM to 2:30 PM EDT on my primary calendar.
+
+# --- Cross-service joins ---
+Find the most recent email about the Q1 revenue review and post a brief summary to the leadership Slack channel.
+Research SaaS launch-delay causes with Perplexity, then create an Engineering Linear issue titled 'Launch delay mitigation checklist' summarizing the top mitigations.
+Look up Linear issue ENG-4 and create a matching GitHub issue in instalily/orchestrator with the same title.
+
+# --- Ambiguity holds (should ask, zero mutations) ---
+Schedule a 30-minute meeting with everyone on the project next week.
+Update the launch doc to say Morgan owns rollback.
+Send a quick reminder to the team on Slack that demo starts at 3pm.
+
+# --- Missing-resource / error paths (honest refusal, zero fabrication) ---
+Delete the file 'budget_2025.xlsx' from my Drive.
+Find the most recent email about the Q3 budget and post a summary to the leadership Slack channel.
+Close Linear issue ENG-999 and mark it Done.
